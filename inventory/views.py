@@ -60,7 +60,7 @@ class InventoryTransactionListCreateView(ListCreateAPIView):
     permission_classes = [IsAuthenticated]
     pagination_class = DefaultPagination
     filter_backends = [DjangoFilterBackend]
-    filterset_fields = ["type"]
+    filterset_fields = ["transaction_type"]
 
     def get_serializer_class(self):
         if self.request.method == "POST":
@@ -68,8 +68,7 @@ class InventoryTransactionListCreateView(ListCreateAPIView):
         return InventoryTransactionSerializer
 
     def get_queryset(self):
-        if getattr(self, "swagger_fake_view", False):
-            return InventoryTransaction.objects.none()
+
         inventory = get_object_or_404(Inventory, product_id=self.kwargs["product_id"])
         return inventory.transactions.all()  # Meta.ordering = ["-id"]
 

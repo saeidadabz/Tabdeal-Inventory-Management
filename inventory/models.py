@@ -26,17 +26,17 @@ class Inventory(models.Model):
 class InventoryTransaction(models.Model):
     """Append-only ledger entry. Never updated, never deleted."""
 
-    class Type(models.TextChoices):
+    class TransactionType(models.TextChoices):
         IN = "IN", "Increase"
         OUT = "OUT", "Decrease"
 
     inventory = models.ForeignKey(
         Inventory, on_delete=models.PROTECT, related_name="transactions"
     )
-    type = models.CharField(max_length=3, choices=Type.choices)
+    transaction_type = models.CharField(max_length=3, choices=TransactionType.choices)
     quantity = (
         models.PositiveBigIntegerField()
-    )  # always positive; direction comes from `type`
+    )  # always positive; direction comes from `transaction_type`
     balance_before = models.PositiveBigIntegerField()
     balance_after = models.PositiveBigIntegerField()
     reason = models.CharField(max_length=255, blank=True)
@@ -62,8 +62,8 @@ class InventoryTransaction(models.Model):
             # the ledger arithmetic must always add up
             models.CheckConstraint(
                 condition=(
-                    Q(type="IN", balance_after=F("balance_before") + F("quantity"))
-                    | Q(type="OUT", balance_before=F("balance_after") + F("quantity"))
+                    Q(transaction_type="IN", balance_after=F("balance_before") + F("quantity"))
+                    | Q(transaction_type="OUT", balance_before=F("balance_after") + F("quantity"))
                 ),
                 name="invtx_balance_consistent",
             ),

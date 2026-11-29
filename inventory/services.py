@@ -24,7 +24,7 @@ def _validate_quantity(quantity) -> None:
 def change_stock(
     *,
     product_id: int,
-    type: str,
+    transaction_type: str,
     quantity: int,
     reason: str = "",
     user=None,
@@ -35,8 +35,8 @@ def change_stock(
     Everything happens in one DB transaction: either the balance AND the
     ledger entry are both written, or nothing is.
     """
-    if type not in InventoryTransaction.Type.values:
-        raise ValueError(f"Unknown transaction type: {type!r}")  # programmer error
+    if transaction_type not in InventoryTransaction.TransactionType.values:
+        raise ValueError(f"Unknown transaction type: {transaction_type!r}")  # programmer error
     _validate_quantity(quantity)
 
     with transaction.atomic():
@@ -54,7 +54,7 @@ def change_stock(
             raise ProductInactive()
 
         before = inventory.quantity
-        if type == InventoryTransaction.Type.IN:
+        if transaction_type == InventoryTransaction.TransactionType.IN:
             after = before + quantity
         else:
             if quantity > before:
@@ -68,7 +68,7 @@ def change_stock(
 
         return InventoryTransaction.objects.create(
             inventory=inventory,
-            type=type,
+            transaction_type=transaction_type,
             quantity=quantity,
             balance_before=before,
             balance_after=after,
@@ -78,8 +78,8 @@ def change_stock(
 
 
 def increase_stock(**kwargs) -> InventoryTransaction:
-    return change_stock(type=InventoryTransaction.Type.IN, **kwargs)
+    return change_stock(transaction_type=InventoryTransaction.TransactionType.IN, **kwargs)
 
 
 def decrease_stock(**kwargs) -> InventoryTransaction:
-    return change_stock(type=InventoryTransaction.Type.OUT, **kwargs)
+    return change_stock(transaction_type=InventoryTransaction.TransactionType.OUT, **kwargs)

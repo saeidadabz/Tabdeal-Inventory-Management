@@ -5,7 +5,9 @@ from .services import MAX_QUANTITY
 
 
 class CreateInventoryTransactionSerializer(serializers.Serializer):
-    type = serializers.ChoiceField(choices=InventoryTransaction.Type.choices)
+    transaction_type = serializers.ChoiceField(
+        choices=InventoryTransaction.TransactionType.choices
+    )
     quantity = serializers.IntegerField(min_value=1, max_value=MAX_QUANTITY)
     reason = serializers.CharField(
         max_length=255, required=False, allow_blank=True, default=""
@@ -26,7 +28,7 @@ class InventoryTransactionSerializer(serializers.ModelSerializer):
         model = InventoryTransaction
         fields = [
             "id",
-            "type",
+            "transaction_type",
             "quantity",
             "balance_before",
             "balance_after",
