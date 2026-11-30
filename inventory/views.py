@@ -20,7 +20,7 @@ class InventoryDetailView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
-        tags=["Inventory"],
+        tags=["Products/Inventory"],
         summary="Current stock of a product",
         responses={
             200: InventorySerializer,
@@ -35,7 +35,7 @@ class InventoryDetailView(APIView):
 
 @extend_schema_view(
     get=extend_schema(
-        tags=["Inventory"],
+        tags=["Products/Inventory"],
         summary="Stock change history (newest first)",
         responses={
             200: InventoryTransactionSerializer,
@@ -44,7 +44,7 @@ class InventoryDetailView(APIView):
         },
     ),
     post=extend_schema(
-        tags=["Inventory"],
+        tags=["Products/Inventory"],
         summary="Record a stock change (IN = increase, OUT = decrease)",
         request=CreateInventoryTransactionSerializer,
         responses={
