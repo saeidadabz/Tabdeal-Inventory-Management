@@ -36,7 +36,7 @@ urlpatterns = [
         name="swagger-ui",
     ),
     path(
-        "api/auth/token",
+        "api/auth/login",
         TokenObtainPairView.as_view(),
         name="token_obtain_pair",
     ),

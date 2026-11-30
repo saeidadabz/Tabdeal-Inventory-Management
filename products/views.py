@@ -52,14 +52,14 @@ class ProductViewSet(viewsets.ModelViewSet):
 
     ordering = ["-created_at"]
 
-    # http_method_names = [
-    #     "get",
-    #     "post",
-    #     "put",
-    #     "patch",
-    #     "head",
-    #     "options",
-    # ]
+    http_method_names = [
+        "get",
+        "post",
+        "put",
+        "patch",
+        "head",
+        "options",
+    ]
 
     def get_queryset(self):
         return Product.objects.all()
