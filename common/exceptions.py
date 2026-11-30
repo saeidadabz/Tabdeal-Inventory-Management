@@ -6,7 +6,6 @@ from rest_framework.views import exception_handler
 class DomainError(APIException):
     """
     Base class for business-rule errors (e.g. InsufficientStock).
-
     Subclasses set `status_code`, `default_detail` and `default_code`.
     `details` is optional machine-readable context for API clients.
     """
@@ -38,3 +37,7 @@ def api_exception_handler(exc, context):
         # Django's Http404 / PermissionDenied (converted to a response by DRF)
         code = "not_found" if isinstance(exc, Http404) else "permission_denied"
         message = str(response.data.get("detail", ""))
+        details = None
+
+    response.data = {"error": {"code": code, "message": message, "details": details}}
+    return response
